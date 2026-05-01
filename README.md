@@ -7,6 +7,8 @@ Bot do Discord construído com NestJS, projetado para ser **genérico, modular e
 - **Responde comandos de texto** com prefixo `.g` em um canal configurável
 - **Suporta slash commands** do Discord (ex: `/id`)
 - **Envia mensagens automáticas** para canais específicos via serviços internos
+- **Envia DMs e mensagens em massa** para usuários via HTTP
+- **Consulta usuários** do servidor por ID ou nome de usuário
 - **Integra com o WAF da Sucuri** para mitigação automática de ataques HTTP Flood, com notificações em tempo real no Discord
 - **Exibe status de presença** personalizado ao iniciar
 
@@ -18,6 +20,7 @@ O projeto é dividido em módulos independentes:
 src/
 ├── discord/        # Cliente, gateway e comandos do bot
 │   └── commands/   # Cada comando em seu próprio arquivo
+├── discord-api/    # API HTTP para interagir com o Discord externamente
 ├── firewall/       # Integração com Sucuri WAF
 └── ...             # Novos módulos podem ser adicionados aqui
 ```
@@ -34,6 +37,7 @@ Configure as variáveis de ambiente necessárias:
 
 ```env
 DISCORD_BOT_TOKEN=
+DISCORD_GUILD_ID=
 DISCORD_FIREWALL_CHANNEL_ID=
 DISCORD_COMMAND_CHANNEL_ID=
 DISCORD_ROLE_ID=
@@ -45,7 +49,6 @@ SUCURI_S=
 
 ```bash
 npm run start:dev
-
 ```
 
 ## Comandos disponíveis
@@ -56,6 +59,32 @@ npm run start:dev
 | `/id`   | Slash command equivalente               |
 
 ## Endpoints HTTP
+
+### Discord API
+
+| Método | Rota                                  | Descrição                                            |
+| ------ | ------------------------------------- | ---------------------------------------------------- |
+| `POST` | `/api/discord/message`                | Envia uma mensagem para um usuário (DM) ou canal     |
+| `POST` | `/api/discord/bulk-message`           | Envia uma DM para múltiplos usuários simultaneamente |
+| `GET`  | `/api/discord/user/:userId`           | Busca um usuário pelo ID                             |
+| `GET`  | `/api/discord/user-by-name/:username` | Busca um usuário pelo nome de usuário                |
+
+**Exemplo — enviar mensagem:**
+
+```json
+// POST /api/discord/message
+// Para DM: informe userId. Para canal: informe channelId (ou omita para usar o canal padrão)
+{ "userId": "123456789", "message": "Olá!" }
+```
+
+**Exemplo — mensagem em massa:**
+
+```json
+// POST /api/discord/bulk-message
+{ "userIds": ["123", "456", "789"], "message": "Aviso importante!" }
+```
+
+### Firewall
 
 | Método | Rota               | Descrição                                       |
 | ------ | ------------------ | ----------------------------------------------- |
