@@ -1,0 +1,8 @@
+services:
+  discord-bot:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - '${PORT:-2604}:${PORT:-2604}'
